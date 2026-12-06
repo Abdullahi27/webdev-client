@@ -19,10 +19,12 @@ export default function CourseCard({
   course,
   onEdit,
   onDelete,
+  onEnrollmentChange,
 }: {
   course: Course;
   onEdit: () => void;
   onDelete: () => void;
+  onEnrollmentChange: () => void;
 }) {
   const {
     currentUser,
@@ -73,6 +75,7 @@ export default function CourseCard({
       enroll(
         enrollment
       );
+      onEnrollmentChange();
     };
 
   const onUnenroll =
@@ -91,6 +94,7 @@ export default function CourseCard({
         currentUser._id,
         course._id
       );
+      onEnrollmentChange();
     };
 
   return (

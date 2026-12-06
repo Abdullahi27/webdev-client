@@ -18,13 +18,8 @@ import {
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
 
-import {
-  useCoursesStore,
-} from "../../store/coursesStore";
-
-import {
-  useEnrollmentsStore,
-} from "../../store/enrollmentsStore";
+import { type Course } from "../../store/coursesStore";
+import { findCourse, findMyEnrollments } from "../client";
 
 import {
   useAccountContext,
@@ -44,66 +39,39 @@ export default function CoursesLayout({
       ? cid
       : "";
 
-  const courses =
-    useCoursesStore(
-      (state) =>
-        state.courses
-    );
-
-  const enrollments =
-    useEnrollmentsStore(
-      (state) =>
-        state.enrollments
-    );
-
-  const {
-    currentUser,
-  } = useAccountContext();
-
-  const course =
-    courses.find(
-      (c) =>
-        c._id === courseId
-    );
-
-  const isEnrolled =
-    currentUser
-      ? enrollments.some(
-          (enrollment) =>
-            enrollment.user ===
-              currentUser._id &&
-            enrollment.course ===
-              courseId
-        )
-      : false;
-
-  const [
-    showCourseNav,
-    setShowCourseNav,
-  ] =
-    useState(true);
+  const { currentUser } = useAccountContext();
+  const userId = currentUser?._id;
+  const requestKey = JSON.stringify([courseId, userId]);
+  const [access, setAccess] = useState<{ key: string; course?: Course; error?: string }>();
+  const [showCourseNav, setShowCourseNav] = useState(true);
 
   useEffect(() => {
-    if (
-      currentUser &&
-      !isEnrolled
-    ) {
-      router.replace(
-        "/dashboard"
-      );
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const [course, enrollments] = await Promise.all([
+          findCourse(courseId, controller.signal),
+          userId ? findMyEnrollments(controller.signal) : Promise.resolve([]),
+        ]);
+        if (controller.signal.aborted) return;
+        if (userId && !enrollments.some((entry) => entry.course === courseId)) {
+          router.replace("/dashboard");
+          return;
+        }
+        setAccess({ key: requestKey, course });
+      } catch {
+        if (!controller.signal.aborted) {
+          setAccess({ key: requestKey, error: "Could not load this course." });
+        }
+      }
     }
-  }, [
-    currentUser,
-    isEnrolled,
-    router,
-  ]);
+    void load();
+    return () => controller.abort();
+  }, [courseId, userId, router, requestKey]);
 
-  if (
-    currentUser &&
-    !isEnrolled
-  ) {
-    return null;
-  }
+  if (access?.key !== requestKey) return <p>Loading course…</p>;
+  if (access.error) return <p role="alert">{access.error}</p>;
+  const course = access.course;
 
   return (
     <div id="wd-courses">

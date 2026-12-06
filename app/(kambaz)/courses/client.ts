@@ -212,3 +212,24 @@ export const unenrollFromCourse =
 
     return data;
   };
+
+export async function findCourse(id: string, signal?: AbortSignal) {
+  const { data } = await axios.get<import("../store/coursesStore").Course>(
+    `${COURSES_API}/${encodeURIComponent(id)}`, { signal }
+  );
+  return data;
+}
+
+export async function findMyEnrollments(signal?: AbortSignal) {
+  const { data } = await axiosWithCredentials.get<import("../store/enrollmentsStore").Enrollment[]>(
+    `${USERS_API}/current/enrollments`, { signal }
+  );
+  return data;
+}
+
+export async function findUsersForCourse(courseId: string, signal?: AbortSignal) {
+  const { data } = await axios.get<import("../account/AccountContext").User[]>(
+    `${COURSES_API}/${encodeURIComponent(courseId)}/users`, { signal }
+  );
+  return data;
+}

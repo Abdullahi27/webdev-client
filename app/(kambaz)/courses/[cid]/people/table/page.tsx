@@ -1,14 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { FaUserCircle } from "react-icons/fa";
+import PeopleTable from "../Table";
 
-import * as db from "../../../../database";
+import { createUser, type DirectoryUser } from "../../../../account/client";
 import * as client from "../../../client";
 
 import {
   emptyUser,
+  useAccountContext,
   type User,
 } from "../../../../account/AccountContext";
 
@@ -16,7 +17,7 @@ import {
   useEnrollmentsStore,
 } from "../../../../store/enrollmentsStore";
 
-export default function PeopleTable() {
+export default function CoursePeople() {
   const { cid } = useParams();
 
   const courseId =
@@ -24,107 +25,55 @@ export default function PeopleTable() {
       ? cid
       : "";
 
-  const [users, setUsers] =
-    useState<User[]>(
-      db.users as User[]
-    );
+  const [people, setPeople] = useState<DirectoryUser[]>([]);
+  const { currentUser, setCurrentUser } = useAccountContext();
+  const [user, setUser] = useState({ ...emptyUser });
+  const [error, setError] = useState("");
+  const enroll = useEnrollmentsStore((state) => state.enroll);
+  const unenroll = useEnrollmentsStore((state) => state.unenroll);
 
-  const [user, setUser] =
-    useState<User>({
-      ...emptyUser,
+  useEffect(() => {
+    const controller = new AbortController();
+    client.findUsersForCourse(courseId, controller.signal).then(setPeople, () => {
+      if (!controller.signal.aborted) setError("Could not load the course roster.");
     });
+    return () => controller.abort();
+  }, [courseId]);
 
-  const enrollments =
-    useEnrollmentsStore(
-      (state) =>
-        state.enrollments
-    );
-
-  const enroll =
-    useEnrollmentsStore(
-      (state) =>
-        state.enroll
-    );
-
-  const unenroll =
-    useEnrollmentsStore(
-      (state) =>
-        state.unenroll
-    );
-
-  const courseEnrollments =
-    enrollments.filter(
-      (enrollment) =>
-        enrollment.course ===
-        courseId
-    );
-
-  const people =
-    users.filter((user) =>
-      courseEnrollments.some(
-        (enrollment) =>
-          enrollment.user ===
-          user._id
-      )
-    );
-
-  const addUser =
-    async () => {
-      if (
-        user.firstName.trim() === "" ||
-        user.lastName.trim() === ""
-      ) {
-        return;
-      }
-
-      const newUser: User = {
-        ...user,
-        _id:
-          crypto.randomUUID(),
-      };
-
-      setUsers([
-        ...users,
-        newUser,
-      ]);
-
-      const enrollment =
-        await client
-          .enrollIntoCourse(
-            newUser._id,
-            courseId
-          );
-
-      enroll(
-        enrollment
-      );
-
-      setUser({
-        ...emptyUser,
+  const addUser = async () => {
+    if (!user.firstName.trim() || !user.lastName.trim()) return;
+    setError("");
+    try {
+      const created = await createUser({
+        username: user.loginId.trim() || crypto.randomUUID(),
+        password: crypto.randomUUID(),
+        loginId: user.loginId,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
       });
-    };
+      const enrollment = await client.enrollIntoCourse(created._id, courseId);
+      enroll(enrollment);
+      setPeople(await client.findUsersForCourse(courseId));
+      setUser({ ...emptyUser });
+    } catch {
+      setError("Could not add the person to this course.");
+    }
+  };
 
-  const removeUser =
-    async (
-      userId: string
-    ) => {
-      await client
-        .unenrollFromCourse(
-          userId,
-          courseId
-        );
-
-      unenroll(
-        userId,
-        courseId
-      );
-    };
+  const removeUser = async (userId: string) => {
+    setError("");
+    try {
+      await client.unenrollFromCourse(userId, courseId);
+      unenroll(userId, courseId);
+      setPeople((entries) => entries.filter((entry) => entry._id !== userId));
+    } catch {
+      setError("Could not remove the person from this course.");
+    }
+  };
 
   return (
-    <div
-      id="wd-people-table"
-      className="overflow-x-auto"
-    >
+    <div>
       <h2 className="mb-3 text-xl font-semibold">
         People
       </h2>
@@ -211,113 +160,15 @@ export default function PeopleTable() {
         </button>
       </div>
 
-      <table className="w-full border-collapse text-left text-sm">
-        <thead>
-          <tr className="border-b border-neutral-300">
-            <th className="p-2">
-              Name
-            </th>
-
-            <th className="p-2">
-              Login ID
-            </th>
-
-            <th className="p-2">
-              Section
-            </th>
-
-            <th className="p-2">
-              Role
-            </th>
-
-            <th className="p-2">
-              Last Activity
-            </th>
-
-            <th className="p-2">
-              Total Activity
-            </th>
-
-            <th className="p-2">
-              Actions
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {people.map(
-            (person) => (
-              <tr
-                key={person._id}
-                className="border-b border-neutral-200 odd:bg-neutral-50"
-              >
-                <td className="wd-full-name p-2">
-                  <div className="flex items-center gap-2">
-                    <FaUserCircle className="text-2xl text-neutral-500" />
-
-                    <span>
-                      <span className="wd-first-name">
-                        {
-                          person.firstName
-                        }
-                      </span>{" "}
-                      <span className="wd-last-name">
-                        {
-                          person.lastName
-                        }
-                      </span>
-                    </span>
-                  </div>
-                </td>
-
-                <td className="wd-login-id p-2">
-                  {
-                    person.loginId
-                  }
-                </td>
-
-                <td className="p-2">
-                  {
-                    person.section
-                  }
-                </td>
-
-                <td className="p-2">
-                  {
-                    person.role
-                  }
-                </td>
-
-                <td className="p-2">
-                  {
-                    person.lastActivity
-                  }
-                </td>
-
-                <td className="p-2">
-                  {
-                    person.totalActivity
-                  }
-                </td>
-
-                <td className="p-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      removeUser(
-                        person._id
-                      )
-                    }
-                    className="rounded bg-red-600 px-2 py-1 text-white"
-                  >
-                    Remove
-                  </button>
-                </td>
-              </tr>
-            )
-          )}
-        </tbody>
-      </table>
+      {error && <p role="alert">{error}</p>}
+      <PeopleTable users={people} onRemove={removeUser} onChange={(id, updatedUser) => {
+        setPeople((entries) => updatedUser
+          ? entries.map((entry) => entry._id === id ? updatedUser : entry)
+          : entries.filter((entry) => entry._id !== id));
+        if (currentUser?._id === id) {
+          setCurrentUser(updatedUser ? { ...currentUser, ...updatedUser } : null);
+        }
+      }} />
     </div>
   );
 }

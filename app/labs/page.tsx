@@ -35,6 +35,7 @@ export default function Labs() {
         <li>
           <Link href="/labs/lab5">Lab 5</Link>
         </li>
+        <li><Link href="/labs/lab6">Lab 6: MongoDB</Link></li>
       </ul>
     </div>
   );

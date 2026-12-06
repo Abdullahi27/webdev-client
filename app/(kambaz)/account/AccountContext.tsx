@@ -7,10 +7,10 @@ import {
   type ReactNode,
 } from "react";
 
-import usersJson from "../database/users.json";
+import type usersJson from "../database/users.json";
 
 export type User =
-  (typeof usersJson)[number];
+  Omit<(typeof usersJson)[number], "password"> & { password?: string };
 
 export const emptyUser: User = {
   _id: "0",

@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { User } from "./AccountContext";
 
 const axiosWithCredentials =
   axios.create({
@@ -52,7 +53,7 @@ export const updateUser =
     }
   ) => {
     const response =
-      await axiosWithCredentials.put(
+      await axiosWithCredentials.put<User>(
         `${USERS_API}/${user._id}`,
         user
       );
@@ -79,3 +80,34 @@ export const signout =
 
     return response.data;
   };
+export type DirectoryUser = {
+  _id: string;
+  username: string;
+  firstName?: string;
+  lastName?: string;
+  role?: string;
+  email?: string;
+  loginId?: string;
+  section?: string;
+  lastActivity?: string;
+  totalActivity?: string;
+};
+
+export async function findUsers(params: { role?: string; name?: string } = {}, signal?: AbortSignal) {
+  const { data } = await axiosWithCredentials.get<DirectoryUser[]>(USERS_API, { params, signal });
+  return data;
+}
+
+export async function findUserById(id: string, signal?: AbortSignal) {
+  const { data } = await axiosWithCredentials.get<DirectoryUser>(`${USERS_API}/${encodeURIComponent(id)}`, { signal });
+  return data;
+}
+
+export async function createUser(fields: Omit<DirectoryUser, "_id"> & { password: string }) {
+  const { data } = await axiosWithCredentials.post<DirectoryUser>(USERS_API, fields);
+  return data;
+}
+
+export async function deleteUser(id: string) {
+  await axiosWithCredentials.delete(`${USERS_API}/${encodeURIComponent(id)}`);
+}

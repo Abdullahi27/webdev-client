@@ -4,7 +4,7 @@ import {
   create,
 } from "zustand";
 
-import enrollmentsJson from "../database/enrollments.json";
+import type enrollmentsJson from "../database/enrollments.json";
 
 export type Enrollment =
   (typeof enrollmentsJson)[number];
@@ -29,8 +29,7 @@ type EnrollmentsStore = {
 export const useEnrollmentsStore =
   create<EnrollmentsStore>(
     (set) => ({
-      enrollments:
-        enrollmentsJson as Enrollment[],
+      enrollments: [],
 
       enroll: (
         enrollment

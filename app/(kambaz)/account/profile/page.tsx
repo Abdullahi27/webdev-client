@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useState,
 } from "react";
 
@@ -33,14 +32,6 @@ export default function Profile() {
     currentUser ||
       emptyUser
   );
-
-  useEffect(() => {
-    if (currentUser) {
-      setProfile(
-        currentUser
-      );
-    }
-  }, [currentUser]);
 
   const updateProfile =
     async () => {
@@ -85,8 +76,10 @@ export default function Profile() {
       <br />
 
       <input
+        type="password"
+        autoComplete="new-password"
         value={
-          profile.password
+          profile.password ?? ""
         }
         onChange={(e) =>
           setProfile({
@@ -95,7 +88,7 @@ export default function Profile() {
               e.target.value,
           })
         }
-        placeholder="password"
+        placeholder="New password (optional)"
       />
 
       <br />

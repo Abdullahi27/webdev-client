@@ -18,8 +18,11 @@ import {
 } from "../store/coursesStore";
 
 import * as client from "../courses/client";
+import { useEnrollmentsStore } from "../store/enrollmentsStore";
 
 export default function Dashboard() {
+  const setEnrollments = useEnrollmentsStore((state) => state.setEnrollments);
+  const [enrollmentVersion, refreshEnrollments] = useState(0);
   const courses =
     useCoursesStore(
       (state) =>
@@ -99,10 +102,21 @@ export default function Dashboard() {
 
     loadCourses();
   }, [
+    enrollmentVersion,
     currentUser,
     showAllCourses,
     setCourses,
   ]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    if (currentUser) {
+      client.findMyEnrollments(controller.signal).then(setEnrollments, () => {});
+    } else {
+      setEnrollments([]);
+    }
+    return () => controller.abort();
+  }, [currentUser, enrollmentVersion, setEnrollments]);
 
   const onAddCourse =
     async () => {
@@ -112,9 +126,8 @@ export default function Dashboard() {
             course
           );
 
-      addCourse(
-        newCourse
-      );
+      addCourse(newCourse);
+      refreshEnrollments((value) => value + 1);
     };
 
   const onDeleteCourse =
@@ -275,6 +288,7 @@ export default function Dashboard() {
                 c._id
               }
               course={c}
+              onEnrollmentChange={() => refreshEnrollments((value) => value + 1)}
               onEdit={() =>
                 setCourse(
                   c

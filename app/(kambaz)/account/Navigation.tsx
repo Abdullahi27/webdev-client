@@ -25,6 +25,7 @@ export default function AccountNavigation() {
           <br />
         </span>
       ))}
+      {currentUser?.role === "ADMIN" && <Link id="wd-account-users-link" href="/account/users">Users</Link>}
     </div>
   );
 }
