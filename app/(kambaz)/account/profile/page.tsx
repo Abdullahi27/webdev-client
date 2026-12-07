@@ -141,32 +141,7 @@ export default function Profile() {
 
       <br />
 
-      <select
-        value={
-          profile.role
-        }
-        onChange={(e) =>
-          setProfile({
-            ...profile,
-            role:
-              e.target.value,
-          })
-        }
-      >
-        <option value="STUDENT">
-          Student
-        </option>
-
-        <option value="FACULTY">
-          Faculty
-        </option>
-
-        <option value="ADMIN">
-          Admin
-        </option>
-      </select>
-
-      <br />
+      <p>Role: {profile.role}</p>
 
       <button
         type="button"

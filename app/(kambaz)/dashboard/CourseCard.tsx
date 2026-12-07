@@ -97,14 +97,21 @@ export default function CourseCard({
       onEnrollmentChange();
     };
 
+  const image = course.image === "/images/reactjs.jpg" ? "/images/reactjs.png"
+    : course.image === "/images/nodejs.jpg" ? "/images/nodejs.jpeg"
+    : course.image || "/images/reactjs.png";
+
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
       <Link
         href={`/courses/${course._id}/home`}
+        onClick={(event) => {
+          if (!enrolled && currentUser?._id !== course.createdBy) event.preventDefault();
+        }}
         className="wd-dashboard-course-link block text-neutral-900 no-underline"
       >
         <Image
-          src={course.image}
+          src={image}
           width={300}
           height={160}
           alt={course.name}
@@ -120,13 +127,13 @@ export default function CourseCard({
             {course.description}
           </p>
 
-          <button
-            type="button"
-            className="inline-flex items-center justify-center rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
-          >
+          <span className="inline-flex items-center justify-center rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white">
             Go
-          </button>
-
+          </span>
+        </div>
+      </Link>
+      <div className="flex flex-wrap gap-2 px-4 pb-4">
+          {currentUser?.role === "FACULTY" && currentUser._id === course.createdBy && <>
           <button
             type="button"
             id="wd-edit-course-click"
@@ -151,7 +158,8 @@ export default function CourseCard({
             Delete
           </button>
 
-          {currentUser &&
+          </>}
+          {currentUser?.role === "STUDENT" &&
             (enrolled ? (
               <button
                 type="button"
@@ -183,8 +191,7 @@ export default function CourseCard({
                 Enroll
               </button>
             ))}
-        </div>
-      </Link>
+      </div>
     </div>
   );
 }

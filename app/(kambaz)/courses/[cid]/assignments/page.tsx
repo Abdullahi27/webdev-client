@@ -1,6 +1,9 @@
 "use client";
 
+import { CourseEditingContext } from "../CourseEditingContext";
+
 import {
+  useContext,
   useEffect,
 } from "react";
 
@@ -91,6 +94,8 @@ export default function Assignments() {
       );
     };
 
+  const canEdit = useContext(CourseEditingContext);
+
   return (
     <div id="wd-assignments">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -104,7 +109,7 @@ export default function Assignments() {
           />
         </div>
 
-        <div className="flex gap-2">
+        {canEdit && <div className="flex gap-2">
           <button
             id="wd-add-assignment-group"
             type="button"
@@ -125,7 +130,7 @@ export default function Assignments() {
           >
             <FaPlus /> Assignment
           </button>
-        </div>
+        </div>}
       </div>
 
       <h3
@@ -136,12 +141,12 @@ export default function Assignments() {
           ASSIGNMENTS 40% of Total
         </span>
 
-        <button
+        {canEdit && <button
           type="button"
           className="inline-flex items-center rounded border bg-white px-2 py-0.5 text-sm"
         >
           <FaPlus />
-        </button>
+        </button>}
       </h3>
 
       <ul
@@ -164,10 +169,10 @@ export default function Assignments() {
                 assignment.title
               }
               details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
-              onDelete={() =>
+              onDelete={canEdit ? () =>
                 onDeleteAssignment(
                   assignment._id
-                )
+                ) : undefined
               }
             />
           )

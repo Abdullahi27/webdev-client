@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import coursesJson from "../database/courses.json";
 
-export type Course = (typeof coursesJson)[number];
+export type Course = (typeof coursesJson)[number] & { createdBy?: string };
 
 const emptyCourse: Course = {
   _id: "0",
@@ -14,7 +14,7 @@ const emptyCourse: Course = {
   department: "D123",
   credits: 4,
   description: "New Description",
-  image: "/images/reactjs.jpg",
+  image: "/images/reactjs.png",
   term: "Spring 2023",
 };
 

@@ -21,7 +21,7 @@ export default function KambazLayout({
         <div id="wd-kambaz">
           <KambazNavigation />
 
-          <div className="p-3">
+          <div className="p-3 md:ml-[120px]">
             {children}
           </div>
         </div>

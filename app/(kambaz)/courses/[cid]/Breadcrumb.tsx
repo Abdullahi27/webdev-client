@@ -9,7 +9,8 @@ export default function Breadcrumb({
 }) {
   const pathname = usePathname() ?? "";
 
-  const section = pathname.split("/").pop() ?? "";
+  const sections = pathname.split("/");
+  const section = sections[3] === "quizzes" ? "quizzes" : (sections.at(-1) ?? "");
 
   const label =
     section === "table"

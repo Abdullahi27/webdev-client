@@ -1,6 +1,9 @@
 "use client";
 
+import { CourseEditingContext } from "../../CourseEditingContext";
+
 import {
+  useContext,
   useEffect,
   useState,
 } from "react";
@@ -61,15 +64,11 @@ export default function AssignmentEditor() {
         state.updateAssignment
     );
 
-  const [
-    assignment,
-    setAssignment,
-  ] =
-    useState<Assignment>({
-      ...emptyAssignment,
-      course:
-        courseId,
-    });
+  const [draft, setAssignment] = useState<Assignment>();
+  const assignment = draft?.course === courseId && draft._id === assignmentId
+    ? draft
+    : assignments.find((item) => item._id === assignmentId && item.course === courseId)
+      ?? { ...emptyAssignment, course: courseId };
 
   useEffect(() => {
     const load =
@@ -93,38 +92,6 @@ export default function AssignmentEditor() {
   }, [
     courseId,
     setAssignments,
-  ]);
-
-  useEffect(() => {
-    if (
-      assignmentId ===
-      "new"
-    ) {
-      setAssignment({
-        ...emptyAssignment,
-        course:
-          courseId,
-      });
-
-      return;
-    }
-
-    const existing =
-      assignments.find(
-        (item) =>
-          item._id ===
-          assignmentId
-      );
-
-    if (existing) {
-      setAssignment(
-        existing
-      );
-    }
-  }, [
-    assignmentId,
-    courseId,
-    assignments,
   ]);
 
   const save =
@@ -160,11 +127,22 @@ export default function AssignmentEditor() {
       );
     };
 
+  const canEdit = useContext(CourseEditingContext);
   const cancel = () => {
     router.push(
       `/courses/${courseId}/assignments`
     );
   };
+
+  if (!canEdit) {
+    if (assignmentId === "new") return <p>Faculty access required.</p>;
+    return <article className="space-y-2">
+      <h1 className="text-2xl font-semibold">{assignment.title}</h1>
+      <p className="whitespace-pre-wrap">{assignment.description}</p>
+      <p>{assignment.points} pts</p>
+      <p>Due {assignment.due || "—"}</p>
+    </article>;
+  }
 
   return (
     <div

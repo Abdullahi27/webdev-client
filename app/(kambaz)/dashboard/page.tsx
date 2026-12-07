@@ -73,7 +73,7 @@ export default function Dashboard() {
       async () => {
         try {
           if (
-            showAllCourses
+            showAllCourses && currentUser?.role === "STUDENT"
           ) {
             const allCourses =
               await client
@@ -164,7 +164,7 @@ export default function Dashboard() {
           Dashboard
         </h1>
 
-        <button
+        {currentUser?.role === "STUDENT" && <button
           type="button"
           id="wd-enrollments-toggle"
           className="rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white"
@@ -174,12 +174,13 @@ export default function Dashboard() {
             )
           }
         >
-          Enrollments
-        </button>
+          {showAllCourses ? "Back to My Courses" : "Enrollments"}
+        </button>}
       </div>
 
       <hr />
 
+      {currentUser?.role === "FACULTY" && <>
       <h5 className="flex flex-wrap items-center gap-2">
         New Course
 
@@ -269,9 +270,10 @@ export default function Dashboard() {
       />
 
       <hr />
+      </>}
 
       <h2 id="wd-dashboard-published">
-        Published Courses (
+        {showAllCourses && currentUser?.role === "STUDENT" ? "Course Catalog" : "My Courses"} (
         {courses.length})
       </h2>
 

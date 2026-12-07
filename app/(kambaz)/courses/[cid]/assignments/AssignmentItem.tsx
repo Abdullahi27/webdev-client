@@ -15,7 +15,7 @@ export default function AssignmentItem({
   aid: string;
   title: string;
   details: string;
-  onDelete: () => void;
+  onDelete?: () => void;
 }) {
   const [showDeleteDialog, setShowDeleteDialog] =
     useState(false);
@@ -38,14 +38,14 @@ export default function AssignmentItem({
           </div>
         </div>
 
-        <button
+        {onDelete && <button
           type="button"
           onClick={() => setShowDeleteDialog(true)}
           className="text-red-600"
           title="Delete assignment"
         >
           <FaTrash />
-        </button>
+        </button>}
       </div>
 
       {showDeleteDialog && (
@@ -73,7 +73,7 @@ export default function AssignmentItem({
               <button
                 type="button"
                 onClick={() => {
-                  onDelete();
+                  onDelete?.();
                   setShowDeleteDialog(false);
                 }}
                 className="rounded bg-red-600 px-3 py-1.5 text-white"

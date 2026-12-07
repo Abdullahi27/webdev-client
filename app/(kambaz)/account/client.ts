@@ -34,6 +34,7 @@ export const signup =
     user: {
       username: string;
       password: string;
+      role?: string;
     }
   ) => {
     const response =

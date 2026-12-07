@@ -34,3 +34,34 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Kambaz Quizzes final project
+
+The **final-project** frontend and backend preserve the A6 application structure.
+Faculty create courses, author quizzes, and preview them. Students enroll, take
+published quizzes during their availability window, and revisit their latest
+graded attempt.
+
+For development, use the backend's project-only MongoDB database
+`kambaz_final`. Configure `NEXT_PUBLIC_HTTP_SERVER` for the matching backend
+origin before starting Next.js. Do not point the project frontend at the A6 API.
+
+Team: Abdullahi Abdirahman (Section 9) and Koshin Mohamed (Section 9, pending
+confirmation), CS5610 Web Development, Fall 2026.
+
+### Design and user guide
+
+The goal is to let faculty author and publish course assessments and let
+students take them and review their own results in Kambaz.
+
+- **Faculty:** Sign up as Faculty, create a course on the dashboard, and open
+  Quizzes from the course navigation. Add a quiz and edit Details and Questions.
+  Preview and submit a trial run, then publish the quiz when it is ready.
+- **Student:** Sign up as Student, use Enrollments on the dashboard to join a
+  course, and open a published quiz. Start within the availability window.
+  Return to Quiz Details to see the latest score and answers.
+- **Design:** Express derives permissions from the authenticated account and the
+  course record. Mongoose stores ordered questions with quizzes and student
+  progress separately. The server grades a snapshot of the questions, and the
+  browser receives answer keys only under the quiz's review policy. Faculty
+  previews use the same player and scoring rules without creating student records.

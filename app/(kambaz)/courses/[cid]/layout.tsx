@@ -15,11 +15,12 @@ import {
   FaAlignJustify,
 } from "react-icons/fa6";
 
+import { CourseEditingContext } from "./CourseEditingContext";
 import CourseNavigation from "./Navigation";
 import Breadcrumb from "./Breadcrumb";
 
 import { type Course } from "../../store/coursesStore";
-import { findCourse, findMyEnrollments } from "../client";
+import { findCourse } from "../client";
 
 import {
   useAccountContext,
@@ -49,15 +50,12 @@ export default function CoursesLayout({
     const controller = new AbortController();
     async function load() {
       try {
-        const [course, enrollments] = await Promise.all([
-          findCourse(courseId, controller.signal),
-          userId ? findMyEnrollments(controller.signal) : Promise.resolve([]),
-        ]);
-        if (controller.signal.aborted) return;
-        if (userId && !enrollments.some((entry) => entry.course === courseId)) {
-          router.replace("/dashboard");
+        if (!userId) {
+          router.replace("/account/signin");
           return;
         }
+        const course = await findCourse(courseId, controller.signal);
+        if (controller.signal.aborted) return;
         setAccess({ key: requestKey, course });
       } catch {
         if (!controller.signal.aborted) {
@@ -103,7 +101,9 @@ export default function CoursesLayout({
         ) : null}
 
         <div className="min-w-0 flex-1">
-          {children}
+          <CourseEditingContext.Provider value={currentUser?.role === "FACULTY" && course?.createdBy === userId}>
+            {children}
+          </CourseEditingContext.Provider>
         </div>
       </div>
     </div>

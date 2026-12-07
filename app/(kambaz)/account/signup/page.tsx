@@ -29,10 +29,15 @@ export default function Signup() {
   ] = useState({
     username: "",
     password: "",
+    role: "STUDENT",
   });
+
+  const [error, setError] = useState("");
 
   const signup =
     async () => {
+      setError("");
+      try {
       const current =
         await client.signup(
           user
@@ -45,6 +50,9 @@ export default function Signup() {
       router.push(
         "/account/profile"
       );
+      } catch {
+        setError("Could not sign up. Check the fields or choose another username.");
+      }
     };
 
   return (
@@ -79,6 +87,16 @@ export default function Signup() {
       />
 
       <br />
+
+      <label className="block">
+        Role{" "}
+        <select className="rounded border px-2 py-1" value={user.role}
+          onChange={(event) => setUser({ ...user, role: event.target.value })}>
+          <option value="STUDENT">Student</option>
+          <option value="FACULTY">Faculty</option>
+        </select>
+      </label>
+      {error && <p role="alert">{error}</p>}
 
       <button
         type="button"

@@ -21,7 +21,7 @@ const USERS_API =
 export const fetchAllCourses =
   async () => {
     const { data } =
-      await axios.get(
+      await axiosWithCredentials.get(
         COURSES_API
       );
 
@@ -56,7 +56,7 @@ export const deleteCourse =
     courseId: string
   ) => {
     const { data } =
-      await axios.delete(
+      await axiosWithCredentials.delete(
         `${COURSES_API}/${courseId}`
       );
 
@@ -70,7 +70,7 @@ export const updateCourse =
     }
   ) => {
     const { data } =
-      await axios.put(
+      await axiosWithCredentials.put(
         `${COURSES_API}/${course._id}`,
         course
       );
@@ -83,7 +83,7 @@ export const findModulesForCourse =
     courseId: string
   ) => {
     const response =
-      await axios.get(
+      await axiosWithCredentials.get(
         `${COURSES_API}/${courseId}/modules`
       );
 
@@ -96,7 +96,7 @@ export const createModuleForCourse =
     module: unknown
   ) => {
     const response =
-      await axios.post(
+      await axiosWithCredentials.post(
         `${COURSES_API}/${courseId}/modules`,
         module
       );
@@ -109,7 +109,7 @@ export const deleteModule =
     moduleId: string
   ) => {
     const response =
-      await axios.delete(
+      await axiosWithCredentials.delete(
         `${MODULES_API}/${moduleId}`
       );
 
@@ -123,7 +123,7 @@ export const updateModule =
     }
   ) => {
     const { data } =
-      await axios.put(
+      await axiosWithCredentials.put(
         `${MODULES_API}/${module._id}`,
         module
       );
@@ -139,7 +139,7 @@ export const findAssignmentsForCourse =
     courseId: string
   ) => {
     const { data } =
-      await axios.get(
+      await axiosWithCredentials.get(
         `${COURSES_API}/${courseId}/assignments`
       );
 
@@ -152,7 +152,7 @@ export const createAssignmentForCourse =
     assignment: unknown
   ) => {
     const { data } =
-      await axios.post(
+      await axiosWithCredentials.post(
         `${COURSES_API}/${courseId}/assignments`,
         assignment
       );
@@ -167,7 +167,7 @@ export const updateAssignment =
     }
   ) => {
     const { data } =
-      await axios.put(
+      await axiosWithCredentials.put(
         `${ASSIGNMENTS_API}/${assignment._id}`,
         assignment
       );
@@ -180,7 +180,7 @@ export const deleteAssignment =
     assignmentId: string
   ) => {
     const { data } =
-      await axios.delete(
+      await axiosWithCredentials.delete(
         `${ASSIGNMENTS_API}/${assignmentId}`
       );
 
@@ -193,7 +193,7 @@ export const deleteAssignment =
     courseId: string
   ) => {
     const { data } =
-      await axios.post(
+      await axiosWithCredentials.post(
         `${USERS_API}/${userId}/courses/${courseId}`
       );
 
@@ -206,7 +206,7 @@ export const unenrollFromCourse =
     courseId: string
   ) => {
     const { data } =
-      await axios.delete(
+      await axiosWithCredentials.delete(
         `${USERS_API}/${userId}/courses/${courseId}`
       );
 
@@ -214,7 +214,7 @@ export const unenrollFromCourse =
   };
 
 export async function findCourse(id: string, signal?: AbortSignal) {
-  const { data } = await axios.get<import("../store/coursesStore").Course>(
+  const { data } = await axiosWithCredentials.get<import("../store/coursesStore").Course>(
     `${COURSES_API}/${encodeURIComponent(id)}`, { signal }
   );
   return data;
@@ -228,7 +228,7 @@ export async function findMyEnrollments(signal?: AbortSignal) {
 }
 
 export async function findUsersForCourse(courseId: string, signal?: AbortSignal) {
-  const { data } = await axios.get<import("../account/AccountContext").User[]>(
+  const { data } = await axiosWithCredentials.get<import("../account/AccountContext").User[]>(
     `${COURSES_API}/${encodeURIComponent(courseId)}/users`, { signal }
   );
   return data;
