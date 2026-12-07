@@ -74,15 +74,15 @@ export default function CoursesLayout({
   return (
     <div id="wd-courses">
       <h2 className="text-2xl font-semibold text-red-600">
-        <FaAlignJustify
-          className="me-4 mb-1 inline cursor-pointer text-xl"
-          onClick={() =>
-            setShowCourseNav(
-              !showCourseNav
-            )
-          }
-          title="Toggle course navigation"
-        />
+        <button
+          type="button"
+          aria-label="Toggle course navigation"
+          aria-expanded={showCourseNav}
+          className="me-4 inline-flex align-middle"
+          onClick={() => setShowCourseNav(!showCourseNav)}
+        >
+          <FaAlignJustify className="text-xl" aria-hidden />
+        </button>
 
         <Breadcrumb
           course={course}
@@ -91,9 +91,9 @@ export default function CoursesLayout({
 
       <hr className="my-3" />
 
-      <div className="flex gap-4">
+      <div className="flex flex-col gap-4 md:flex-row">
         {showCourseNav ? (
-          <div className="hidden w-[140px] shrink-0 md:block">
+          <div className="shrink-0 md:w-[140px]">
             <CourseNavigation
               cid={courseId}
             />

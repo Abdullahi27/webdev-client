@@ -10,7 +10,7 @@ export default function ProjectInformation() {
         <h2 className="text-xl font-semibold">Team</h2>
         <ul className="list-disc pl-5">
           <li>Abdullahi Abdirahman — Section 9</li>
-          <li>Koshin Mohamed — Section 9 (pending confirmation)</li>
+          <li>Koshin Mohamed — Section 9</li>
         </ul>
       </section>
       <section>

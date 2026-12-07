@@ -46,8 +46,7 @@ For development, use the backend's project-only MongoDB database
 `kambaz_final`. Configure `NEXT_PUBLIC_HTTP_SERVER` for the matching backend
 origin before starting Next.js. Do not point the project frontend at the A6 API.
 
-Team: Abdullahi Abdirahman (Section 9) and Koshin Mohamed (Section 9, pending
-confirmation), CS5610 Web Development, Fall 2026.
+Team: Abdullahi Abdirahman (Section 9) and Koshin Mohamed (Section 9), CS5610 Web Development, Fall 2026.
 
 ### Design and user guide
 

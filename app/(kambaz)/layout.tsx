@@ -2,6 +2,8 @@ import {
   type ReactNode,
 } from "react";
 
+import "./kambaz.css";
+
 import KambazNavigation from "./Navigation";
 
 import {

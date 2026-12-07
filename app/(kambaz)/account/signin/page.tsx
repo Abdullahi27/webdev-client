@@ -33,23 +33,22 @@ export default function Signin() {
     password: "",
   });
 
-  const signin =
-    async () => {
-      const user =
-        await client.signin(
-          credentials
-        );
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-      if (!user) {
-        return;
-      }
-
+  async function signin() {
+    setError("");
+    setBusy(true);
+    try {
+      const user = await client.signin(credentials);
       setCurrentUser(user);
-
-      router.push(
-        "/dashboard"
-      );
-    };
+      router.push("/dashboard");
+    } catch {
+      setError("Unable to sign in. Check your username and password and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div id="wd-signin-screen">
@@ -88,7 +87,10 @@ export default function Signin() {
 
       <br />
 
+      {error && <p role="alert" className="text-red-700">{error}</p>}
+
       <button
+        disabled={busy}
         type="button"
         onClick={signin}
       >

@@ -1,9 +1,51 @@
 @import "tailwindcss";
 
-@media (min-width: 768px) {
-  .wd-main-content-offset {
-    margin-left: 120px;
-  }
+#wd-kambaz {
+  min-height: 100vh;
+  background: white;
+  color: #171717;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+#wd-account-navigation a {
+  display: inline-block;
+  padding: 0.375rem 0;
+  color: #b91c1c;
+}
+
+#wd-account-navigation a:hover {
+  text-decoration: underline;
+}
+
+:is(#wd-signin-screen, #wd-signup-screen, #wd-profile-screen) {
+  max-width: 28rem;
+}
+
+:is(#wd-signin-screen, #wd-signup-screen, #wd-profile-screen) h1 {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+:is(#wd-signin-screen, #wd-signup-screen, #wd-profile-screen) input {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid #a3a3a3;
+  border-radius: 0.25rem;
+}
+
+:is(#wd-signin-screen, #wd-signup-screen, #wd-profile-screen) button {
+  margin: 0.5rem 0.5rem 0.5rem 0;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.25rem;
+  color: white;
+  background: #b91c1c;
+}
+
+:is(#wd-signin-screen, #wd-signup-screen, #wd-profile-screen) a {
+  color: #b91c1c;
+  text-decoration: underline;
 }
 
 .list-group.wd {
@@ -28,4 +70,11 @@
   background-color: white;
   border-left: 3px solid black !important;
   font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .list-group.wd {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
 }

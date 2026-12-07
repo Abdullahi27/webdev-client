@@ -11,7 +11,7 @@ export default function Kambaz() {
         <h2 id="wd-project-team" className="text-xl font-semibold">Team</h2>
         <ul className="mt-2 list-disc pl-5">
           <li>Abdullahi Abdirahman — Section 9</li>
-          <li>Koshin Mohamed — Section 9 (pending confirmation)</li>
+          <li>Koshin Mohamed — Section 9</li>
         </ul>
       </section>
       <nav aria-label="Project links" className="flex flex-wrap gap-3">
